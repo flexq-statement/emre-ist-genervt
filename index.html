@@ -45,7 +45,7 @@ canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
 .logo span{display:block}
 .logo .r{color:var(--red);text-shadow:4px 4px 0 #7a0a0a,8px 8px 0 #000;animation:shake 2.4s infinite}
 @keyframes shake{0%,86%,100%{transform:none}88%{transform:translate(-3px,1px)}90%{transform:translate(3px,-1px)}92%{transform:translate(-2px,0)}}
-.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:28px 0 20px}
+.roster{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:28px 0 20px}
 .roster div{border:3px solid #000;box-shadow:0 0 0 2px var(--line)}
 .ttl .box{text-align:center}
 .ttl .box p{margin:0}
@@ -69,7 +69,7 @@ canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
 .card{position:relative;padding:8px 8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
 .card .nm{font:11px "Press Start 2P",monospace;color:var(--ink);margin-top:10px;overflow-wrap:anywhere}
 .card .cl{font-size:19px;color:var(--mute)}
-.card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:0 12px}.card:last-child:nth-child(odd) canvas{grid-row:1/4}.card:last-child:nth-child(odd) .nm{grid-column:2;grid-row:2;margin:0}.card:last-child:nth-child(odd) .cl{grid-column:2;grid-row:3}.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
+.card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:0 12px}.card:last-child:nth-child(odd) canvas{grid-row:1/4}.card:last-child:nth-child(odd) .nm{grid-column:2;grid-row:2;margin:0}.card:last-child:nth-child(odd) .cl{grid-column:2;grid-row:3}.card.boss{border-color:#7a0f18;box-shadow:0 0 0 2px #ff3b3b,4px 4px 0 #000;animation:bglow 1.6s steps(2) infinite}.card.boss .cl{color:var(--red)}@keyframes bglow{50%{box-shadow:0 0 0 2px #ffd93d,4px 4px 0 #000}}.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
 .card.sel::after{content:"P1";position:absolute;top:-12px;left:-10px;font:10px "Press Start 2P",monospace;background:var(--yel);color:#1a1030;padding:5px 6px;box-shadow:2px 2px 0 #000}
 .info{margin-top:16px;min-height:150px}
 .info .nm{font:13px "Press Start 2P",monospace;color:var(--yel)}
@@ -139,6 +139,63 @@ canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
   <button class="link" data-go="2">Andere Sünde wählen</button>
 </section>
 
+
+<style>
+.ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;padding:20px;background:#000;overflow:hidden}
+.ov.on{display:grid}
+.ov .warn2{font:clamp(22px,7vw,34px) "Press Start 2P",monospace;color:var(--red);animation:wblink .35s steps(2) infinite;text-shadow:0 0 18px #ff0000}
+@keyframes wblink{50%{opacity:0}}
+.ov.flash{animation:rflash .3s steps(2) 6}
+@keyframes rflash{50%{background:#7a0000}}
+.bossin{display:none}
+.bossin.on{display:block;animation:zoom .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zoom{from{transform:scale(3);opacity:0}}
+.bossin .bp{width:min(200px,52vw);margin:0 auto;border:4px solid #000;box-shadow:0 0 0 4px var(--red),0 0 60px #ff0000;animation:bshake .12s infinite}
+@keyframes bshake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.bossin .bn{font:clamp(28px,9vw,44px) "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;margin-top:24px}
+.bossin .bs{font:11px "Press Start 2P",monospace;color:var(--red);margin-top:12px;letter-spacing:.1em}
+.bossin .bt{font-size:28px;margin:22px auto 0;max-width:20em;min-height:2.6em;color:#fff}
+.bossin .big{max-width:340px;margin:18px auto 0}
+.cd{font:clamp(64px,24vw,120px)/1 "Press Start 2P",monospace;color:var(--yel);text-align:center;margin:20px 0 6px;text-shadow:5px 5px 0 var(--red),10px 10px 0 #000}
+.cd.hot{color:var(--red);text-shadow:5px 5px 0 #600,10px 10px 0 #000;animation:bshake .1s infinite}
+.cdbar{height:16px;border:3px solid var(--line);background:#000}
+.cdbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--yel));transition:width 1s linear}
+.bq{border-color:var(--red)!important;margin-top:52px}
+.bq .lbl{color:var(--red)}
+.bq p{margin:0;font-size:27px;line-height:1.2}
+.bq b{color:var(--yel);font-weight:400}
+.end{display:none;text-align:center;margin-top:18px}
+.end.on{display:block}
+.end h3{font:clamp(18px,5.5vw,26px)/1.4 "Press Start 2P",monospace;margin:10px 0}
+.end.lose h3{color:var(--red);text-shadow:3px 3px 0 #000}
+.end.win h3{color:var(--grn);text-shadow:3px 3px 0 #000}
+body.doom{animation:doom .5s steps(3) 6}
+@keyframes doom{0%{filter:none;transform:none}33%{filter:hue-rotate(-40deg) saturate(3) brightness(1.4);transform:translate(-6px,4px)}66%{filter:invert(1);transform:translate(6px,-4px)}}
+</style>
+<div class="ov" id="ov">
+  <div>
+    <div class="warn2" id="warn">⚠ WARNING ⚠</div>
+    <div class="bossin" id="bossin">
+      <div class="bp" id="bossPic"></div>
+      <div class="bn">BOSS</div>
+      <div class="bs">HAKAN · EMRES ABI</div>
+      <div class="bt" id="bt"></div>
+      <button class="big" id="bossGo" style="visibility:hidden">WEITER</button>
+    </div>
+  </div>
+</div>
+<section class="scr" id="s4">
+  <div class="box bq">
+    <div class="lbl">BOSS-QUEST</div>
+    <p>Du hast Emre ignoriert, und das hat ihn sehr verletzt. Schreib ihm, dass du ihn als Bruder liebst und wertschätzt. <b>Du hast genau 60 Sekunden Zeit, sonst geht die Welt unter!</b></p>
+  </div>
+  <div class="cd" id="cd">60</div>
+  <div class="cdbar"><i id="cdbar"></i></div>
+  <button class="big" id="sent">NACHRICHT GESCHICKT ✓</button>
+  <div class="end lose" id="lose"><h3>DIE WELT IST UNTERGEGANGEN 🌍💥</h3><p>Emre wartet immer noch …</p><button class="big" id="retry">NOCHMAL VERSUCHEN</button></div>
+  <div class="end win" id="win"><h3>WELT GERETTET!</h3><p>Emre ist gerührt 🥹</p></div>
+  <button class="link" data-go="0">Zum Start</button>
+</section>
 </div>
 <script>
 {
@@ -157,7 +214,10 @@ const CHARS=[
  map:["................",".....hhhhhh.....","....hHhhhhhh....","...hHhhhhhhhh...","...hhhhhhhssh...","...hhsssssshh...","...hssssssssh...","...hswksswksh...","...hssssssssh...","...hspssssps h...".replace(' ',''),"..hhssmmmmsshh..","..hhhsssssshhh..","..hhhhSSSShhhh..","..hhhhhSShhhhh..","..hhhcccccchhh..",".hhhcccccccchhh.",".hhcccccccccchh.","..cccccccccccc.."]},
 {id:'erik',name:'ERIK',cls:'ARES, HADES’ RECHTE HAND',stats:{STR:6,STYLE:8,PÜNKTL:7},desc:'Orange Locken, orangener Kinnbart. Unverwechselbar.',bg:'#2e5a3a',
  pal:{h:'#d9692a',H:'#f39a4a',b:'#c85a22',s:'#f1c7a8',S:'#d6a383',k:'#1b1016',w:'#f4efe6',m:'#9a4a40',c:'#8d8d8d'},
- map:["................","....hHhhHhhH....","...hhhHhhhHhh...","..hHhhhhhHhhhh..","...hhHhhhhhHh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....sbbbbbbs....","....ssmmmmss....",".....sbbbbs.....","......bbbb......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]}
+ map:["................","....hHhhHhhH....","...hhhHhhhHhh...","..hHhhhhhHhhhh..","...hhHhhhhhHh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....sbbbbbbs....","....ssmmmmss....",".....sbbbbs.....","......bbbb......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'hakan',boss:true,name:'HAKAN',cls:'EMRES ABI · SPECIAL',stats:{STR:10,STYLE:10,PÜNKTL:10},desc:'Emres Abi. Anzug sitzt, Bart sitzt, alles sitzt.',bg:'#4a0d12',
+ pal:{h:'#15100f',s:'#e3b08c',S:'#c99372',b:'#1c1412',k:'#1b1016',w:'#f4efe6',m:'#7a3a35',t:'#d8c6a8',W:'#f2f2ee',g:'#5a5552'},
+ map:["......hhhh......","...hhhhhhhhhh...","..hhhhhhhhhhhh..",".hhhhhhhhhhhhhh.","..hhhhhhssshhh..","..hhsssssssshh..","...hbbbssbbbh...","...swkssswkss...","...ssssssssss...","...bsssSSsssb...","...bbbbbbbbbb...","...bbbmmmmbbb...","....bbbbbbbb....",".....bbbbbb.....","....tWWSSWWt....","..ttWWWggWWWtt..",".tttWWWggWWWttt.",".ttttWWggWWtttt."]}
 ];
 
 const SINS=[
@@ -201,9 +261,9 @@ function mSched(){while(mNext<ac.currentTime+.12){const s=mStep%64,beat=mStep%16
   mStep++;mNext+=ST}}
 function musicOn(){if(mT||!sound)return;try{A();mGain=ac.createGain();mGain.gain.value=.8;mGain.connect(ac.destination);mStep=0;mNext=ac.currentTime+.05;mT=setInterval(mSched,25)}catch(_){}}
 function musicOff(){if(!mT)return;clearInterval(mT);mT=null;try{mGain.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(_){}}
-$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound){sfx.move();musicOn()}else musicOff()};
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound){sfx.move();if(!bT)musicOn()}else{musicOff();bossMusicOff()}};
 
-function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
+function show(n){if(n!==4&&typeof cdT!=='undefined'){clearInterval(cdT);clearTimeout(bossTimer);if(n<2)bossMusicOff()}document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.move();show(+b.dataset.go)});
 
 // Titel
@@ -213,21 +273,67 @@ $('start').onclick=()=>{sfx.start();setTimeout(musicOn,450);show(1)};
 // Charakterwahl
 let me=null;
 CHARS.forEach((c,i)=>{
-  const b=document.createElement('button');b.className='card';b.setAttribute('aria-label',c.name);
+  const b=document.createElement('button');b.className='card'+(c.boss?' boss':'');b.setAttribute('aria-label',c.name);
   b.appendChild(face(c));b.insertAdjacentHTML('beforeend',`<div class="nm">${c.name}</div><div class="cl">${c.cls}</div>`);
   b.onclick=()=>{me=c;sfx.move();document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===b));
-    $('info').innerHTML=`<div class="lbl">SPIELER 1</div><div class="nm">${c.name}</div><p>${c.desc}</p>`+Object.entries(c.stats).map(([k,v],j)=>`<div class="stat"><span>${k}</span><div class="bar"><i style="width:${v*10}%;background:${['var(--grn)','var(--pink)','var(--cyan)'][j]}"></i></div><b>${v}</b></div>`).join('');
+    $('info').innerHTML=`<div class="lbl">SPIELER 1</div><div class="nm">${c.name}</div><p>${c.desc}</p>`+Object.entries(c.stats).map(([k,v],j)=>`<div class="stat"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,v*10)}%;background:${['var(--grn)','var(--pink)','var(--cyan)'][j]}"></i></div><b>${v}</b></div>`).join('');
     $('pick').disabled=false;$('pick').textContent=c.name+' WÄHLEN'};
   $('grid').appendChild(b)});
-$('pick').onclick=()=>{if(!me)return;sfx.ok();$('meAv').innerHTML='';$('meAv').appendChild(face(me));show(2)};
+$('pick').onclick=()=>{if(!me)return;sfx.ok();$('meAv').innerHTML='';$('meAv').appendChild(face(me));show(2);bossShown=false;clearTimeout(bossTimer);if(me.boss)bossTimer=setTimeout(bossIntro,3200)};
 
 // Sünden
 SINS.forEach((s,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="ar">▶</span><span>${s.t}</span>`;
   b.onmouseenter=()=>sfx.move();
-  b.onclick=()=>{sfx.bad();$('crime').textContent=s.t;$('oh').textContent=s.oh;$('quest').textContent=s.q;$('qLbl').textContent=me.name+', DEINE QUEST:';
+  b.onclick=()=>{if(me&&me.boss){bossIntro();return}sfx.bad();$('crime').textContent=s.t;$('oh').textContent=s.oh;$('quest').textContent=s.q;$('qLbl').textContent=me.name+', DEINE QUEST:';
     $('mood').style.width='12%';$('accept').style.display='';$('done').style.display='none';show(3)};
   $('opts').appendChild(b)});
 
+
+// ===== BOSS: Hakan =====
+const BB=170,BS=60/BB/4;let bT=null,bStep=0,bNext=0,bGain=null;
+const BMEL=[57,60,64,60,57,60,64,60, 58,62,65,62,58,62,65,62, 56,59,64,59,56,59,64,59, 57,61,64,61,69,0,68,0];
+const BBAS=[33,33,34,34,32,32,33,33];
+function bTone(type,f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bGain);o.start(t);o.stop(t+d+.02)}
+function bNoise(t,d,v,hp){const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(bGain);s.start(t)}
+function bSched(){while(bNext<ac.currentTime+.12){const s=bStep%32,beat=bStep%16,bar=Math.floor(bStep/16);
+  const m=BMEL[s];if(m)bTone('square',N(m+12),bNext,BS*.9,.04);
+  if(bar%2===1&&beat%4===0)bTone('sawtooth',N(BMEL[s]||69),bNext,BS*3.5,.03);
+  bTone('triangle',N(BBAS[Math.floor(bStep/8)%8]),bNext,BS*.9,.18);
+  if(beat%4===0)bTone('square',N(28),bNext,.06,.16);
+  if(beat===4||beat===12)bNoise(bNext,.1,.12,1200);
+  if(beat%2===1)bNoise(bNext,.02,.04,8000);
+  bStep++;bNext+=BS}}
+function bossMusicOn(){musicOff();if(bT||!sound)return;try{A();bGain=ac.createGain();bGain.gain.value=.85;bGain.connect(ac.destination);bStep=0;bNext=ac.currentTime+.05;bT=setInterval(bSched,25)}catch(_){}}
+function bossMusicOff(){if(!bT)return;clearInterval(bT);bT=null;try{bGain.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(_){}}
+function alarm(){if(!sound)return;for(let i=0;i<6;i++){beep(880,.16,'square',.07,i*.32);beep(660,.16,'square',.07,i*.32+.16)}}
+function boom(){if(!sound)return;try{const c=A(),t=c.currentTime,b=c.createBuffer(1,c.sampleRate*1.2,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=600;g.gain.value=.6;s.connect(f).connect(g).connect(c.destination);s.start(t);beep(110,.8,'sawtooth',.12);beep(55,1,'square',.12,.1)}catch(_){}}
+let bossShown=false,bossTimer=null,cdT=null,left=60;
+const ov=$('ov');
+function typeText(el,txt,done){el.textContent='';let i=0;const chars=[...txt];const t=setInterval(()=>{el.textContent+=chars[i++];if(i%2===0)beep(1200,.02,'square',.03);if(i>=chars.length){clearInterval(t);done&&done()}},55)}
+function bossIntro(){
+  if(bossShown)return;bossShown=true;clearTimeout(bossTimer);
+  ov.classList.add('on','flash');$('warn').style.display='';$('bossin').classList.remove('on');$('bossGo').style.visibility='hidden';
+  musicOff();alarm();
+  setTimeout(()=>{ov.classList.remove('flash');$('warn').style.display='none';$('bossPic').innerHTML='';$('bossPic').appendChild(face(me));
+    $('bossin').classList.add('on');boom();bossMusicOn();
+    setTimeout(()=>typeText($('bt'),'Willkommen, Boss. Emre hat schon auf dich gewartet 😈',()=>{$('bossGo').style.visibility='visible'}),700)},2100);
+}
+$('bossGo').onclick=()=>{sfx.ok();ov.classList.remove('on');startCountdown()};
+function startCountdown(){
+  show(4);clearInterval(cdT);left=60;$('cd').textContent=left;$('cd').classList.remove('hot');$('cdbar').style.transition='none';$('cdbar').style.width='100%';
+  void $('cdbar').offsetWidth;$('cdbar').style.transition='width 1s linear';
+  $('sent').style.display='';$('lose').classList.remove('on');$('win').classList.remove('on');
+  cdT=setInterval(()=>{left--;$('cd').textContent=left;$('cdbar').style.width=(left/60*100)+'%';
+    if(left<=10){$('cd').classList.add('hot');beep(left<=3?1320:990,.08,'square',.08)}
+    if(left<=0){clearInterval(cdT);doom()}},1000);
+}
+function doom(){bossMusicOff();boom();document.body.classList.remove('doom');void document.body.offsetWidth;document.body.classList.add('doom');
+  $('sent').style.display='none';$('lose').classList.add('on');
+  [523,466,415,349,311,262].forEach((f,i)=>beep(f,.25,'square',.08,.6+i*.22))}
+$('sent').onclick=()=>{clearInterval(cdT);bossMusicOff();sfx.win();$('sent').style.display='none';$('win').classList.add('on');$('cd').classList.remove('hot');
+  const cols=['#ffd93d','#ff4fa3','#4fe3ff','#5cff8a','#ff3b3b'];
+  for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
+$('retry').onclick=()=>{bossMusicOn();startCountdown()};
 $('accept').onclick=()=>{sfx.win();$('mood').style.width='100%';$('accept').style.display='none';$('done').style.display='block';
   const cols=['#ffd93d','#ff4fa3','#4fe3ff','#5cff8a','#ff3b3b'];
   for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
