@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emre ist genervt</title>
+<meta name="description" content="Du hast Emre abgefuckt. Wähle deinen Charakter und finde heraus, wie du es wieder gutmachen kannst.">
+<meta name="theme-color" content="#120b26">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120b26;--bg2:#1c1240;--ink:#f1ecff;--mute:#a79bd6;--yel:#ffd93d;--pink:#ff4fa3;--cyan:#4fe3ff;--red:#ff3b3b;--grn:#5cff8a;--line:#3b2c7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:24px/1.25 VT323,monospace;overflow-x:clip;
+ background-image:linear-gradient(rgba(79,227,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(79,227,255,.05) 1px,transparent 1px);background-size:28px 28px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.02em}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:560px;margin:0 auto;padding:22px 16px 40px;min-height:100vh}
+.scr{display:none}.scr.on{display:block;animation:in .35s steps(4)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.snd{position:fixed;top:14px;right:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:3px 3px 0 #000;font:10px "Press Start 2P",monospace;color:var(--cyan);cursor:pointer}
+.snd.off{color:var(--mute)}
+.big{display:block;width:100%;min-height:58px;margin-top:14px;padding:14px;border:0;background:var(--yel);color:#1a1030;font:14px "Press Start 2P",monospace;cursor:pointer;box-shadow:inset 0 -6px 0 #d9a800,4px 4px 0 #000;position:relative}
+.big:active{transform:translate(3px,3px);box-shadow:inset 0 -6px 0 #d9a800,1px 1px 0 #000}
+.big:focus-visible,.opt:focus-visible,.card:focus-visible,.snd:focus-visible,.link:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.big.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#ffe98a}}
+.link{display:block;margin:16px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:22px;min-height:44px}
+.box{background:var(--bg2);border:3px solid var(--line);box-shadow:inset 0 0 0 3px #000,4px 4px 0 #000;padding:16px}
+.lbl{font:10px "Press Start 2P",monospace;color:var(--cyan);margin-bottom:10px;line-height:1.6}
+canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<button class="snd" id="snd" aria-pressed="true">♪ TON</button>
+<div class="app">
+
+<style>
+.ttl{text-align:center;padding-top:34px}
+.pres{font:11px "Press Start 2P",monospace;color:var(--cyan);margin-bottom:18px}
+.logo{font:clamp(30px,10vw,52px)/1.15 "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000;margin:0}
+.logo span{display:block}
+.logo .r{color:var(--red);text-shadow:4px 4px 0 #7a0a0a,8px 8px 0 #000;animation:shake 2.4s infinite}
+@keyframes shake{0%,86%,100%{transform:none}88%{transform:translate(-3px,1px)}90%{transform:translate(3px,-1px)}92%{transform:translate(-2px,0)}}
+.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:28px 0 20px}
+.roster div{border:3px solid #000;box-shadow:0 0 0 2px var(--line)}
+.ttl .box{text-align:center}
+.ttl .box p{margin:0}
+.warn{color:var(--red);font:11px/1.7 "Press Start 2P",monospace;margin-top:12px!important}
+</style>
+<section class="scr on ttl" id="s0">
+  <div class="pres">EMRE PRÄSENTIERT</div>
+  <h1 class="logo"><span>EMRE IST</span><span class="r">GENERVT</span></h1>
+  <div class="roster" id="roster"></div>
+  <div class="box">
+    <div class="lbl">DEINE MISSION</div>
+    <p>Du hast Emre abgefuckt. Jetzt stehst du auf der Liste.</p>
+    <p class="warn">GUTMACHEN ODER GAME OVER</p>
+  </div>
+  <button class="big blink" id="start">PRESS START</button>
+</section>
+
+<style>
+.h2{font:15px/1.5 "Press Start 2P",monospace;color:var(--yel);text-align:center;margin:48px 0 18px;text-shadow:3px 3px 0 #000}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{position:relative;padding:8px 8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
+.card .nm{font:11px "Press Start 2P",monospace;color:var(--ink);margin-top:10px;overflow-wrap:anywhere}
+.card .cl{font-size:19px;color:var(--mute)}
+.card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:0 12px}.card:last-child:nth-child(odd) canvas{grid-row:1/4}.card:last-child:nth-child(odd) .nm{grid-column:2;grid-row:2;margin:0}.card:last-child:nth-child(odd) .cl{grid-column:2;grid-row:3}.card.boss{border-color:#7a0f18;box-shadow:0 0 0 2px #ff3b3b,4px 4px 0 #000;animation:bglow 1.6s steps(2) infinite}.card.boss .cl{color:var(--red)}@keyframes bglow{50%{box-shadow:0 0 0 2px #ffd93d,4px 4px 0 #000}}.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
+.card.sel::after{content:"P1";position:absolute;top:-12px;left:-10px;font:10px "Press Start 2P",monospace;background:var(--yel);color:#1a1030;padding:5px 6px;box-shadow:2px 2px 0 #000}
+.info{margin-top:16px;min-height:150px}
+.info .nm{font:13px "Press Start 2P",monospace;color:var(--yel)}
+.info p{margin:6px 0 12px}
+.stat{display:grid;grid-template-columns:88px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:21px;margin-top:6px}
+.bar{height:12px;background:#000;border:2px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--grn);transition:width .4s steps(10)}
+
+.stat b{font-weight:400;text-align:right}
+.big:disabled{background:#3a3160;color:#6d6399;box-shadow:inset 0 -6px 0 #2a2350,4px 4px 0 #000;cursor:not-allowed}
+</style>
+<section class="scr" id="s1">
+  <h2 class="h2">WÄHLE DEINEN<br>CHARAKTER</h2>
+  <div class="grid" id="grid"></div>
+  <div class="box info" id="info"><div class="lbl">SPIELER 1</div><p>Tippe auf einen Charakter.</p></div>
+  <button class="big" id="pick" disabled>AUSWÄHLEN</button>
+</section>
+
+<style>
+.me{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;margin:52px 0 16px}
+.me .av{border:3px solid #000;box-shadow:0 0 0 2px var(--yel)}
+.bubble{position:relative;padding:14px 16px;background:#fff;color:#1a1030;font-size:23px;box-shadow:4px 4px 0 #000}
+.bubble::before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right:10px solid #fff;border-left:0}
+.bubble b{color:#c4122a;font-weight:400}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;width:100%;padding:14px 14px 14px 12px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;text-align:left;cursor:pointer;font-size:23px;line-height:1.2}
+.opt:hover,.opt.hl{border-color:var(--pink)}
+.opt .ar{font:12px "Press Start 2P",monospace;color:var(--pink);padding-top:4px;visibility:hidden}
+.opt:hover .ar,.opt.hl .ar{visibility:visible}
+</style>
+<section class="scr" id="s2">
+  <div class="me"><div class="av" id="meAv"></div>
+    <div class="bubble"><b>Du hast Emre abgefuckt</b>, also stehst du jetzt auf der Liste. Hier ist deine Chance, es wieder gutzumachen!</div></div>
+  <div class="lbl" style="text-align:center;margin-top:22px">WÄHLE AUS, WAS DU GETAN HAST:</div>
+  <div class="opts" id="opts"></div>
+  <button class="link" data-go="1">Charakter wechseln</button>
+</section>
+
+<style>
+.verdict{text-align:center;margin-top:52px}
+.verdict .lbl{color:var(--red)}
+.crime{font-size:25px;margin:6px 0 0}
+.oh{font:clamp(20px,6vw,28px) "Press Start 2P",monospace;color:var(--red);text-shadow:3px 3px 0 #000;margin:22px 0 8px;animation:shake 1.6s infinite}
+.quest{margin-top:16px;border-color:var(--yel);text-align:left}
+.quest .lbl{color:var(--yel)}
+.quest p{margin:0;font-size:27px;line-height:1.2}
+.hp{display:flex;align-items:center;gap:10px;margin-top:18px;font:10px "Press Start 2P",monospace;color:var(--mute)}
+.hp .bar{flex:1;height:16px}
+.hp .bar i{background:var(--red);width:12%}
+.done{display:none;text-align:center;margin-top:16px;font:12px/1.7 "Press Start 2P",monospace;color:var(--grn)}
+.conf{position:fixed;top:-10px;width:8px;height:8px;z-index:40;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section class="scr" id="s3">
+  <div class="verdict">
+    <div class="lbl">DEIN VERGEHEN</div>
+    <div class="box"><p class="crime" id="crime"></p></div>
+    <div class="oh" id="oh">OH OH…</div>
+  </div>
+  <div class="box quest">
+    <div class="lbl" id="qLbl">DEINE QUEST</div>
+    <p id="quest"></p>
+    <div class="hp">EMRES LAUNE <div class="bar"><i id="mood"></i></div></div>
+  </div>
+  <button class="big" id="accept">QUEST ANNEHMEN</button>
+  <div class="done" id="done">QUEST ANGENOMMEN!<br>EMRE WIRD INFORMIERT …</div>
+  <button class="link" data-go="2">Andere Sünde wählen</button>
+</section>
+
+
+<style>
+.ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;padding:20px;background:#000;overflow:hidden}
+.ov.on{display:grid}
+.ov .warn2{font:clamp(22px,7vw,34px) "Press Start 2P",monospace;color:var(--red);animation:wblink .35s steps(2) infinite;text-shadow:0 0 18px #ff0000}
+@keyframes wblink{50%{opacity:0}}
+.ov.flash{animation:rflash .3s steps(2) 6}
+@keyframes rflash{50%{background:#7a0000}}
+.bossin{display:none}
+.bossin.on{display:block;animation:zoom .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes zoom{from{transform:scale(3);opacity:0}}
+.bossin .bp{width:min(200px,52vw);margin:0 auto;border:4px solid #000;box-shadow:0 0 0 4px var(--red),0 0 60px #ff0000;animation:bshake .12s infinite}
+@keyframes bshake{25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.bossin .bn{font:clamp(28px,9vw,44px) "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;margin-top:24px}
+.bossin .bs{font:11px "Press Start 2P",monospace;color:var(--red);margin-top:12px;letter-spacing:.1em}
+.bossin .bt{font-size:28px;margin:22px auto 0;max-width:20em;min-height:2.6em;color:#fff}
+.bossin .big{max-width:340px;margin:18px auto 0}
+.cd{font:clamp(64px,24vw,120px)/1 "Press Start 2P",monospace;color:var(--yel);text-align:center;margin:20px 0 6px;text-shadow:5px 5px 0 var(--red),10px 10px 0 #000}
+.cd.hot{color:var(--red);text-shadow:5px 5px 0 #600,10px 10px 0 #000;animation:bshake .1s infinite}
+.cdbar{height:16px;border:3px solid var(--line);background:#000}
+.cdbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--yel));transition:width 1s linear}
+.bq{border-color:var(--red)!important;margin-top:52px}
+.bq .lbl{color:var(--red)}
+.bq p{margin:0;font-size:27px;line-height:1.2}
+.bq b{color:var(--yel);font-weight:400}
+.end{display:none;text-align:center;margin-top:18px}
+.end.on{display:block}
+.end h3{font:clamp(18px,5.5vw,26px)/1.4 "Press Start 2P",monospace;margin:10px 0}
+.end.lose h3{color:var(--red);text-shadow:3px 3px 0 #000}
+.end.win h3{color:var(--grn);text-shadow:3px 3px 0 #000}
+body.doom{animation:doom .5s steps(3) 6}
+@keyframes doom{0%{filter:none;transform:none}33%{filter:hue-rotate(-40deg) saturate(3) brightness(1.4);transform:translate(-6px,4px)}66%{filter:invert(1);transform:translate(6px,-4px)}}
+</style>
+<div class="ov" id="ov">
+  <div>
+    <div class="warn2" id="warn">⚠ WARNING ⚠</div>
+    <div class="bossin" id="bossin">
+      <div class="bp" id="bossPic"></div>
+      <div class="bn">BOSS</div>
+      <div class="bs">HAKAN · EMRES ABI</div>
+      <div class="bt" id="bt"></div>
+      <button class="big" id="bossGo" style="visibility:hidden">WEITER</button>
+    </div>
+  </div>
+</div>
+<section class="scr" id="s4">
+  <div class="box bq">
+    <div class="lbl">BOSS-QUEST</div>
+    <p>Du hast Emre ignoriert, und das hat ihn sehr verletzt. Schreib ihm, dass du ihn als Bruder liebst und wertschätzt. <b>Du hast genau 60 Sekunden Zeit, sonst geht die Welt unter!</b></p>
+  </div>
+  <div class="cd" id="cd">60</div>
+  <div class="cdbar"><i id="cdbar"></i></div>
+  <button class="big" id="sent">NACHRICHT GESCHICKT ✓</button>
+  <div class="end lose" id="lose"><h3>DIE WELT IST UNTERGEGANGEN 🌍💥</h3><p>Emre wartet immer noch …</p><button class="big" id="retry">NOCHMAL VERSUCHEN</button></div>
+  <div class="end win" id="win"><h3>WELT GERETTET!</h3><p>Emre ist gerührt 🥹</p></div>
+  <button class="link" data-go="0">Zum Start</button>
+</section>
+
+<style>
+/* --- Anruf --- */
+.call{position:fixed;inset:0;z-index:31;display:none;place-items:center;background:radial-gradient(60% 50% at 50% 40%,#2a1a55,#07040f);padding:20px}
+.call.on{display:grid}
+.phone{width:min(260px,72vw);padding:14px 12px 18px;background:#1b1b22;border:4px solid #000;border-radius:22px;box-shadow:0 0 0 3px #3a3a48,8px 8px 0 #000}
+.phone.ring{animation:vib .09s steps(2) infinite}
+@keyframes vib{50%{transform:translate(3px,-2px) rotate(1deg)}}
+.phone .scr2{background:linear-gradient(180deg,#24163f,#120b26);border:3px solid #000;border-radius:10px;padding:18px 10px 16px;text-align:center;min-height:330px;display:flex;flex-direction:column;align-items:center}
+.phone .inc{font:9px "Press Start 2P",monospace;color:var(--cyan);letter-spacing:.06em}
+.phone canvas.flag{width:120px;height:80px;margin:18px 0 12px;border:3px solid #000;box-shadow:0 0 22px rgba(252,209,22,.45)}
+.phone .cn{font:13px/1.5 "Press Start 2P",monospace;color:#fff}
+.phone .cs{font-size:20px;color:var(--mute);margin-top:4px}
+.phone .btns{display:flex;gap:18px;margin-top:auto;padding-top:18px}
+.phone .rb{width:62px;height:62px;border-radius:50%;border:3px solid #000;font:9px "Press Start 2P",monospace;color:#fff;cursor:pointer;box-shadow:3px 3px 0 #000}
+.phone .rb.acc{background:#21c25b;animation:pulse 1s steps(2) infinite}
+.phone .rb.dec{background:#e0262e}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(33,194,91,.4),3px 3px 0 #000}}
+.phone .toast{min-height:1.2em;margin-top:10px;font:9px "Press Start 2P",monospace;color:var(--red)}
+.phone .msg{display:none;margin-top:14px;background:#fff;color:#1a1030;font-size:22px;padding:10px 12px;text-align:left;box-shadow:3px 3px 0 #000}
+.phone .msg b{display:block;font:8px "Press Start 2P",monospace;color:#c4122a;margin-bottom:4px}
+/* --- Straße --- */
+.ru{position:fixed;inset:0;z-index:30;display:none;overflow:hidden;background:linear-gradient(180deg,#ff9a5a 0%,#ff5f8f 38%,#6a3db8 70%,#24174f 100%);text-align:center}
+.ru.on{display:block}
+.ru .sun{position:absolute;left:50%;top:14%;width:130px;height:130px;margin-left:-65px;background:repeating-linear-gradient(180deg,#ffe066 0 10px,transparent 10px 14px);border-radius:50%}
+.ru .road{position:absolute;left:0;right:0;bottom:0;height:34%;background:#2b2540;border-top:6px solid #4fe3ff}
+.ru .road::after{content:"";position:absolute;left:0;right:0;top:46%;height:6px;background:repeating-linear-gradient(90deg,#ffd93d 0 34px,transparent 34px 68px);animation:dash .35s linear infinite}
+.ru.stop .road::after{animation-play-state:paused}
+.ru.fast .road::after{animation-duration:.12s}
+@keyframes dash{to{background-position:-68px 0}}
+.ru .stage{position:absolute;left:50%;bottom:22%;width:min(600px,100vw);height:min(220px,50vw);transform:translateX(-50%)}
+.ru .car{position:absolute;bottom:0;left:4%;width:80%;max-width:440px;transform:translateX(-130vw);transition:transform 2.6s cubic-bezier(.15,.7,.2,1)}
+.ru .car canvas{width:100%;image-rendering:pixelated;display:block}
+.ru.go .car{transform:none}
+.ru.away .car{transform:translateX(140vw);transition:transform 2.2s cubic-bezier(.6,0,.9,.4)}
+.ru .car.bump canvas{animation:bump .16s steps(2) infinite}
+@keyframes bump{50%{transform:translateY(-3px)}}
+.ru .ber{position:absolute;bottom:4%;right:2%;width:min(70px,17vw);opacity:0;transition:right 1.3s steps(9),opacity .3s}
+.ru .ber canvas{border:3px solid #000;box-shadow:0 0 0 2px var(--yel)}
+.ru .ber.walk{animation:walk .22s steps(2) infinite}
+@keyframes walk{50%{transform:translateY(-5px)}}
+.ru .say{position:absolute;left:0;right:0;top:4%;padding:0 18px;font:clamp(14px,4.4vw,20px)/1.6 "Press Start 2P",monospace;color:#fff;text-shadow:3px 3px 0 #000;min-height:3.2em}
+.ru .heart{position:absolute;font:20px "Press Start 2P",monospace;color:#ff4fa3;animation:hrt 1.6s ease-out forwards;pointer-events:none}
+@keyframes hrt{to{transform:translateY(-120px) scale(1.6);opacity:0}}
+.ru .flashw{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.ru .flashw.on{animation:fw .5s ease-out}
+@keyframes fw{0%{opacity:.9}100%{opacity:0}}
+/* --- Abspann --- */
+.endc{position:fixed;inset:0;z-index:32;display:none;overflow:auto;background:radial-gradient(70% 50% at 50% 30%,#3a1a10,#050308 75%);text-align:center;padding:30px 18px 40px}
+.endc.on{display:block;animation:in .8s}
+.endc canvas{width:min(360px,86vw);height:auto;aspect-ratio:3/2;display:block;margin:26px auto 0;image-rendering:auto;filter:drop-shadow(0 0 30px rgba(252,209,22,.35))}
+.endc h2{font:clamp(26px,8vw,46px)/1.2 "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 #c4122a,8px 8px 0 #000;margin:26px 0 0;opacity:0;animation:rise 1s 1.2s forwards}
+.endc p{font-size:27px;color:#fff;margin:16px auto 0;max-width:20em;opacity:0;animation:rise 1s 2.4s forwards}
+.endc .crew{display:flex;justify-content:center;gap:12px;margin-top:22px;opacity:0;animation:rise 1s 3.4s forwards}
+.endc .crew div{width:min(80px,22vw)}
+.endc .crew canvas{width:100%;filter:none;margin:0;aspect-ratio:auto;border:3px solid #000;box-shadow:0 0 0 2px var(--yel)}
+.endc .crew span{display:block;font:9px "Press Start 2P",monospace;color:var(--mute);margin-top:8px}
+.endc .hp,.endc .big{max-width:420px;margin-left:auto;margin-right:auto;opacity:0;animation:rise 1s 4.4s forwards}
+.endc .hp{color:#fff}
+.endc .hp .bar i{background:var(--grn);width:12%;transition:width 1.8s steps(12) 4.8s}
+.endc.on .hp .bar i{width:100%}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+<div class="call" id="call">
+  <div class="phone ring" id="phone"><div class="scr2">
+    <div class="inc" id="callInc">EINGEHENDER ANRUF …</div>
+    <canvas class="flag" id="callFlag" width="300" height="200"></canvas>
+    <div class="cn">KINDER DER<br>SONNE</div>
+    <div class="cs" id="callSt">Gruppenanruf</div>
+    <div class="msg" id="callMsg"><b>KADIR</b>Komm runter, Bruder. Wir sind da.</div>
+    <div class="toast" id="callToast"></div>
+    <div class="btns" id="callBtns"><button class="rb dec" id="decline">NEIN</button><button class="rb acc" id="accept2">JA</button></div>
+  </div></div>
+</div>
+<div class="ru" id="ru">
+  <div class="sun"></div>
+  <div class="say" id="ruT"></div>
+  <div class="road"></div>
+  <div class="stage"><div class="car" id="car"><canvas id="carCv" width="84" height="36"></canvas></div><div class="ber" id="ber"></div></div>
+  <div class="flashw" id="flashw"></div>
+</div>
+<div class="endc" id="endc">
+  <canvas id="endFlag" width="600" height="400"></canvas>
+  <h2>KINDER DER SONNE</h2>
+  <p>Die Cousin-Gruppe ist wieder vereint. Emre ist nicht mehr genervt 😄</p>
+  <div class="crew" id="crew"></div>
+  <div class="hp" style="margin-top:26px">EMRES LAUNE <div class="bar"><i></i></div></div>
+  <button class="big" id="ruBack">ZUM START</button>
+</div>
+<style>
+.love{position:fixed;inset:0;z-index:33;display:none;overflow:auto;text-align:center;padding:30px 18px 40px;background:radial-gradient(80% 60% at 50% 35%,#ff7eb6 0%,#c2185b 55%,#3a0620 100%)}
+.love.on{display:block}
+.love .scratch{font:clamp(20px,6vw,30px)/1.4 "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 #6a0030;margin-top:20vh}
+.love .scratch.hide{display:none}
+.love .main{display:none}
+.love .main.on{display:block;animation:in .6s}
+.love h2{font:clamp(18px,5.6vw,28px)/1.45 "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 #6a0030;margin:8px 0 0}
+.love .pair{position:relative;height:min(170px,42vw);max-width:420px;margin:26px auto 0}
+.love .pair div{position:absolute;top:0;width:min(130px,33vw);transition:left 1.6s ease-in-out,right 1.6s ease-in-out,transform .3s}
+.love .pair canvas{border:4px solid #fff;box-shadow:0 0 0 3px #ff4fa3,0 0 30px rgba(255,255,255,.6)}
+.love .pair span{display:block;font:9px "Press Start 2P",monospace;color:#fff;margin-top:8px}
+.love .pa{left:0}.love .pb{right:0}
+.love.close .pa{left:9%;transform:rotate(6deg)}.love.close .pb{right:9%;transform:rotate(-6deg)}
+.love.max .pa{left:15%;animation:snug .6s ease-in-out infinite}.love.max .pb{right:15%;animation:snug .6s ease-in-out infinite reverse}
+@keyframes snug{50%{transform:translateY(-6px) rotate(4deg)}}
+.love .bigh{position:absolute;left:50%;top:-6%;font:clamp(40px,12vw,64px) "Press Start 2P",monospace;color:#fff;transform:translate(-50%,-50%);animation:beat .9s ease-in-out infinite;text-shadow:0 0 20px #ff4fa3;z-index:2;pointer-events:none}
+@keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}15%{transform:translate(-50%,-50%) scale(1.3)}30%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.2)}}
+.love .lt{font-size:27px;color:#fff;max-width:20em;margin:22px auto 0;text-shadow:2px 2px 0 #6a0030}
+.love .lq{max-width:440px;margin:18px auto 0;background:rgba(255,255,255,.95);color:#5a0028;border:4px solid #000;box-shadow:5px 5px 0 #000;padding:14px;text-align:left}
+.love .lq .lbl{color:#c2185b}
+.love .lq p{margin:0;font-size:26px}
+.love .km{max-width:440px;margin:18px auto 0;font:10px "Press Start 2P",monospace;color:#fff;display:flex;align-items:center;gap:10px}
+.love .km .bar{flex:1;height:16px;background:#3a0620}
+.love .km .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ccc,#fff);transition:width .3s steps(4)}
+.love .big{max-width:440px;margin-left:auto;margin-right:auto;background:#fff;color:#c2185b;box-shadow:inset 0 -6px 0 #ffc2dd,4px 4px 0 #000}
+.love .maxt{min-height:1.6em;font:11px/1.6 "Press Start 2P",monospace;color:#fff;margin-top:14px}
+.love .link{color:#ffe0ef}
+.petal{position:fixed;top:-20px;z-index:34;pointer-events:none;font-size:22px;animation:petal linear forwards}
+@keyframes petal{to{transform:translateY(110vh) translateX(40px) rotate(540deg)}}
+</style>
+<div class="love" id="love">
+  <div class="scratch" id="scratch">MOMENT MAL …</div>
+  <div class="main" id="loveMain">
+    <h2>KEXIN IST<br>UNSCHULDIG 😇</h2>
+    <div class="pair"><div class="pa" id="la"></div><div class="bigh">♥</div><div class="pb" id="lb"></div></div>
+    <p class="lt">Emre liebt Kexin. Und Kexin hat Emre bis jetzt gar nichts angetan.</p>
+    <div class="lq"><div class="lbl">KEXIN, DEINE EINZIGE QUEST:</div><p>Kuschel öfter mit Emre 😏💕</p></div>
+    <div class="km">KUSCHEL-LEVEL <div class="bar"><i id="kmBar"></i></div></div>
+    <button class="big" id="cuddle">KUSCHELN 💕</button>
+    <div class="maxt" id="maxt"></div>
+    <button class="link" id="loveBack">Zum Start</button>
+  </div>
+</div>
+</div>
+<script>
+{
+const CHARS=[
+{id:'veysel',name:'VEYSEL',cls:'GYM BOY',stats:{STR:10,STYLE:8,PÜNKTL:4},desc:'Jawline aus Stahl, Mittelscheitel sitzt.',bg:'#1f4f5c',
+ pal:{h:'#241612',s:'#c68a5c',S:'#a06640',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#151515',b:'#241612'},
+ map:["................",".....hhhhhh.....","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhsshhhh...","...hhsssssshh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....ssssssss....","....SsmmmmsS....",".....SSSSSS.....","......SSSS......","..ssccSSSSccss..",".sssccSSSSccsss.",".sssccccccccsss."]},
+{id:'murat',name:'MURAT',cls:'DER GROSSE',stats:{STR:7,STYLE:9,PÜNKTL:5},desc:'Groß, sieht gut aus, Bart on point.',bg:'#3b2a66',
+ pal:{h:'#1c1412',s:'#e0a87e',S:'#c08860',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#8a1b24',b:'#2a1c16'},
+ map:["................","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhsssssshh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....bssssssb....","....bmwwwwmb....","....bbbbbbbb....",".....bbbbbb.....","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'pisx',name:'PISXALTEY',cls:'DER SCHARFE',stats:{STR:7,STYLE:9,PÜNKTL:6},desc:'Wie Murat, nur das Gesicht wie gemeißelt.',bg:'#5a2440',
+ pal:{h:'#2a1d18',H:'#4a352b',s:'#d9a07a',S:'#b07a56',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#2d3e5e',b:'#3a2a22',B:'#4b372c'},
+ map:["......hhhh......","....hhHhhhhh....","...hhhhhhhhhh...","...hHhhhhhhhh...","...hssssssssh...","...ssssssssss...","...sbbssssbbs...","...swkssswkss...","...SssssssssS...","....SssSSssS....","....BssssssB....","....BmwwwwmB....",".....BBBBBB.....","......BBBB......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'isabel',name:'ISABEL',cls:'DIE BLONDE',stats:{STR:5,STYLE:10,PÜNKTL:8},desc:'Blond, eiskalter Blick, wenn man sie nervt.',bg:'#23506a',
+ pal:{h:'#f2d27a',H:'#fff0b8',s:'#f3c9a8',S:'#dcae8c',k:'#1b2840',m:'#c95a6a',w:'#f4efe6',p:'#f19aa0',c:'#b04a72'},
+ map:["................",".....hhhhhh.....","....hHhhhhhh....","...hHhhhhhhhh...","...hhhhhhhssh...","...hhsssssshh...","...hssssssssh...","...hswksswksh...","...hssssssssh...","...hspssssps h...".replace(' ',''),"..hhssmmmmsshh..","..hhhsssssshhh..","..hhhhSSSShhhh..","..hhhhhSShhhhh..","..hhhcccccchhh..",".hhhcccccccchhh.",".hhcccccccccchh.","..cccccccccccc.."]},
+{id:'erik',name:'ERIK',cls:'ARES, HADES’ RECHTE HAND',stats:{STR:6,STYLE:8,PÜNKTL:7},desc:'Orange Locken, orangener Kinnbart. Unverwechselbar.',bg:'#2e5a3a',
+ pal:{h:'#d9692a',H:'#f39a4a',b:'#c85a22',s:'#f1c7a8',S:'#d6a383',k:'#1b1016',w:'#f4efe6',m:'#9a4a40',c:'#8d8d8d'},
+ map:["................","....hHhhHhhH....","...hhhHhhhHhh...","..hHhhhhhHhhhh..","...hhHhhhhhHh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....sbbbbbbs....","....ssmmmmss....",".....sbbbbs.....","......bbbb......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'berat',cousin:true,name:'BERAT',cls:'DER COUSIN',stats:{STR:9,STYLE:8,PÜNKTL:6},desc:'Frische Fade, Kette sitzt, Hemd offen.',bg:'#2a2f5a',
+ pal:{h:'#1c1410',s:'#d4a07c',S:'#b88360',b:'#1c1410',B:'#3a2a22',k:'#1b1016',w:'#f4efe6',m:'#7a3e36',W:'#f2f2f2',c:'#141414',y:'#d9d9d9'},
+ map:["................","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhhhhhhhhh...","...ssssssssss...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....BssssssB....","....BBmmmmBB....","....BBBBBBBB....",".....BBBBBB.....","......SSSS......","..ccWyWWWWyWcc..",".cccWWyyyyWWccc.",".cccWWWWWWWWccc."]},
+{id:'kexin',love:true,name:'KEXIN',cls:'EMRES LIEBLING',stats:{STR:8,STYLE:7,PÜNKTL:9},desc:'Hat Emre nie was getan. Nur zu wenig gekuschelt.',bg:'#5a2a4a',
+ pal:{h:'#2a1d17',s:'#e8b79a',S:'#cf9c80',b:'#2a1d17',B:'#8a6a58',k:'#1b1016',w:'#f4efe6',m:'#a0605a',j:'#2a1a16',J:'#4a3028'},
+ map:["................","................","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","..ssssssssssss..","..ssbbssssbbss..","..sswksssswkss..","..ssssssssssss..","..sssssSSsssss..","..sBssssssssBs..","..sBBsmmmmsBBs..","...BBBBBBBBBB...","....BBBBBBBB....","...jjjSSSSjjj...",".jjjjjjjjjjjjjj.",".jJjjjjjjjjjjJj.",".jjjjjJjjJjjjjj."]},
+{id:'hakan',boss:true,name:'HAKAN',cls:'EMRES ABI · SPECIAL',stats:{STR:10,STYLE:10,PÜNKTL:10},desc:'Emres Abi. Anzug sitzt, Bart sitzt, alles sitzt.',bg:'#4a0d12',
+ pal:{h:'#15100f',s:'#e3b08c',S:'#c99372',b:'#1c1412',k:'#1b1016',w:'#f4efe6',m:'#7a3a35',t:'#d8c6a8',W:'#f2f2ee',g:'#5a5552'},
+ map:["......hhhh......","...hhhhhhhhhh...","..hhhhhhhhhhhh..",".hhhhhhhhhhhhhh.","..hhhhhhssshhh..","..hhsssssssshh..","...hbbbssbbbh...","...swkssswkss...","...ssssssssss...","...bsssSSsssb...","...bbbbbbbbbb...","...bbbmmmmbbb...","....bbbbbbbb....",".....bbbbbb.....","....tWWSSWWt....","..ttWWWggWWWtt..",".tttWWWggWWWttt.",".ttttWWggWWtttt."]}
+];
+const KADIR={name:'KADIR',bg:'#7fc8ff',
+ pal:{h:'#1a1210',H:'#3a2a22',s:'#c98f68',S:'#ab7552',b:'#241814',k:'#1b1016',w:'#f4efe6',m:'#6e3a32',W:'#ecebe6',g:'#6e6a6a',G:'#a8a4a0'},
+ map:["...hHhhhHhhhh...","..hhhhHhhhhHhh..",".hHhhhhhhhhhhHh.",".hhhhhhhhhhhhhh.",".hhhsssssssshhh.","..hbbbssssbbbh..","..hswksssswksh..","...ssssssssss...","...ssssSSssss...","...sbbbbbbbbs...","...ssmmmmmmss...","....sssbbsss....",".....ssbbss.....","......SbbS......","......SSSS......","..gggWWWWWWggg..",".ggggWWWWWWgggg.",".gGggWWWWWWggGg."]};
+const EMRE={name:'EMRE',bg:'#6b1f2a',
+ pal:{h:'#141010',s:'#dcaa86',S:'#be8e6c',b:'#1a1412',k:'#1b1016',w:'#f4efe6',m:'#9a5a52',c:'#141414',y:'#cfcfcf'},
+ map:["................","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhhhhhhhhh...","...hsssssssshh..","...sbbbssbbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....sbbbbbbs....","....ssmmmmss....","....sbbbbbbs....",".....bbbbbb.....","......SSSS......","..ccccySSycccc..",".cccccyyyyccccc.",".cccccccccccccc."]};
+
+
+const SINS=[
+ {t:'Du bist zweimal hintereinander nicht an Emres Anruf rangegangen … oh oh.',oh:'OH OH…',q:'Ruf Emre an und frag ihn, wie es ihm geht. Vielleicht drückt er dann mal ein Auge zu 😉'},
+ {t:'Du hast Emre zum Overthinken gebracht …',oh:'UFF…',q:'Schreib ihm ein paar liebe Nachrichten oder schenk ihm einen LoL-Skin, am besten einen Aatrox-Skin.'},
+ {t:'Du bist rausgegangen und hast alle gerufen außer Emre 😠',oh:'GAR NICHT GUT…',q:'Lad ihn zum Essen ein. Am besten zum 7-Gänge-Menü im Schloss Lieser!'},
+ {t:'Du hast Emre seine Kills in LoL geklaut …',oh:'KILL STEAL!',q:'Gib Emre am besten die nächsten 20 Games alle Kills 😅'},
+ {t:'Du machst Emre Druck, dass er schnell on kommen soll, obwohl er beschäftigt ist. Das reizt ihn.',oh:'NICHT HETZEN!',q:'Campe in Ghost Janitors an den Generatoren und revive Emre, falls er stirbt, auch wenn es das Letzte ist, was du tust. Oder gib zu, dass Emre der bessere ADC ist als du 😉'}
+];
+const $=id=>document.getElementById(id);
+function face(c,size){const cv=document.createElement('canvas');cv.width=16;cv.height=18;cv.className='face';const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect(0,0,16,18);
+  c.map.forEach((r,y)=>[...r].forEach((ch,i)=>{const f=c.pal[ch];if(f){x.fillStyle=f;x.fillRect(i,y,1,1)}}));return cv}
+
+// Sound (8-Bit)
+let ac=null,sound=true;
+const A=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
+function beep(f,d=.08,type='square',v=.08,at=0){if(!sound)return;try{const c=A(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(_){}}
+const sfx={
+ move:()=>beep(660,.05),
+ ok:()=>{beep(523,.08,'square',.08,0);beep(784,.12,'square',.08,.08)},
+ start:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.12,'square',.08,i*.09)),
+ bad:()=>{beep(220,.18,'sawtooth',.08,0);beep(165,.3,'sawtooth',.08,.18)},
+ win:()=>[523,659,784,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.08,i*.11))
+};
+
+// Hintergrundmusik: eigener 8-Bit-Loop
+const BPM=138,ST=60/BPM/4;let mT=null,mStep=0,mNext=0,mGain=null;
+const N=n=>n?440*Math.pow(2,(n-69)/12):0;
+// Melodie (A-Moll, 4 Takte x 2), 0 = Pause
+const MEL=[69,0,72,0,76,0,74,72, 71,0,72,74,76,0,0,0, 69,0,72,0,76,0,79,77, 76,0,74,0,72,0,0,0,
+           77,0,76,74,72,0,74,76, 74,0,72,71,69,0,0,0, 72,0,74,76,77,0,79,81, 80,0,0,0,76,0,0,0];
+const BAS=[45,45,41,41,43,43,40,40];
+function tone(type,f,t,d,v){const c=ac,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.75);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(mGain);o.start(t);o.stop(t+d+.02)}
+function nz(t,d,v,hp){const c=ac,b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(mGain);s.start(t)}
+function mSched(){while(mNext<ac.currentTime+.12){const s=mStep%64,beat=mStep%16;
+  const m=MEL[s];if(m)tone('square',N(m),mNext,ST*1.6,.045);
+  if(beat%2===0)tone('triangle',N(BAS[Math.floor(mStep/8)%8]),mNext,ST*1.8,.16);
+  if(beat%4===0)tone('square',N(33),mNext,.07,.12);
+  if(beat===4||beat===12)nz(mNext,.09,.09,1500);
+  if(beat%2===1)nz(mNext,.025,.03,7000);
+  mStep++;mNext+=ST}}
+function musicOn(){if(mT||!sound)return;try{A();mGain=ac.createGain();mGain.gain.value=.8;mGain.connect(ac.destination);mStep=0;mNext=ac.currentTime+.05;mT=setInterval(mSched,25)}catch(_){}}
+function musicOff(){if(!mT)return;clearInterval(mT);mT=null;try{mGain.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(_){}}
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound){sfx.move();if(!bT)musicOn()}else{musicOff();bossMusicOff();if(typeof epicOff==='function'){epicOff();ringOff();loveOff()}}};
+
+function show(n){if(n!==4&&typeof cdT!=='undefined'){clearInterval(cdT);clearTimeout(bossTimer);clearTimeout(cousinTimer);if(typeof loveTimer!=='undefined')clearTimeout(loveTimer);if(n<2)bossMusicOff()}document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.move();show(+b.dataset.go)});
+
+// Titel
+CHARS.forEach(c=>{const d=document.createElement('div');d.appendChild(face(c));$('roster').appendChild(d)});
+$('start').onclick=()=>{sfx.start();setTimeout(musicOn,450);show(1)};
+
+// Charakterwahl
+let me=null;
+CHARS.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='card'+(c.boss?' boss':'');b.setAttribute('aria-label',c.name);
+  b.appendChild(face(c));b.insertAdjacentHTML('beforeend',`<div class="nm">${c.name}</div><div class="cl">${c.cls}</div>`);
+  b.onclick=()=>{me=c;sfx.move();document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===b));
+    $('info').innerHTML=`<div class="lbl">SPIELER 1</div><div class="nm">${c.name}</div><p>${c.desc}</p>`+Object.entries(c.stats).map(([k,v],j)=>`<div class="stat"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,v*10)}%;background:${['var(--grn)','var(--pink)','var(--cyan)'][j]}"></i></div><b>${v}</b></div>`).join('');
+    $('pick').disabled=false;$('pick').textContent=c.name+' WÄHLEN'};
+  $('grid').appendChild(b)});
+$('pick').onclick=()=>{if(!me)return;sfx.ok();$('meAv').innerHTML='';$('meAv').appendChild(face(me));show(2);bossShown=false;cousinShown=false;clearTimeout(bossTimer);clearTimeout(cousinTimer);if(me.boss)bossTimer=setTimeout(bossIntro,3200);if(me.cousin)cousinTimer=setTimeout(cousinScene,3200);loveShown=false;clearTimeout(loveTimer);if(me.love)loveTimer=setTimeout(loveScene,3200)};
+
+// Sünden
+SINS.forEach((s,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="ar">▶</span><span>${s.t}</span>`;
+  b.onmouseenter=()=>sfx.move();
+  b.onclick=()=>{if(me&&me.boss){bossIntro();return}if(me&&me.cousin){cousinScene();return}if(me&&me.love){loveScene();return}sfx.bad();$('crime').textContent=s.t;$('oh').textContent=s.oh;$('quest').textContent=s.q;$('qLbl').textContent=me.name+', DEINE QUEST:';
+    $('mood').style.width='12%';$('accept').style.display='';$('done').style.display='none';show(3)};
+  $('opts').appendChild(b)});
+
+
+// ===== BOSS: Hakan =====
+const BB=170,BS=60/BB/4;let bT=null,bStep=0,bNext=0,bGain=null;
+const BMEL=[57,60,64,60,57,60,64,60, 58,62,65,62,58,62,65,62, 56,59,64,59,56,59,64,59, 57,61,64,61,69,0,68,0];
+const BBAS=[33,33,34,34,32,32,33,33];
+function bTone(type,f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bGain);o.start(t);o.stop(t+d+.02)}
+function bNoise(t,d,v,hp){const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(bGain);s.start(t)}
+function bSched(){while(bNext<ac.currentTime+.12){const s=bStep%32,beat=bStep%16,bar=Math.floor(bStep/16);
+  const m=BMEL[s];if(m)bTone('square',N(m+12),bNext,BS*.9,.04);
+  if(bar%2===1&&beat%4===0)bTone('sawtooth',N(BMEL[s]||69),bNext,BS*3.5,.03);
+  bTone('triangle',N(BBAS[Math.floor(bStep/8)%8]),bNext,BS*.9,.18);
+  if(beat%4===0)bTone('square',N(28),bNext,.06,.16);
+  if(beat===4||beat===12)bNoise(bNext,.1,.12,1200);
+  if(beat%2===1)bNoise(bNext,.02,.04,8000);
+  bStep++;bNext+=BS}}
+function bossMusicOn(){musicOff();if(bT||!sound)return;try{A();bGain=ac.createGain();bGain.gain.value=.85;bGain.connect(ac.destination);bStep=0;bNext=ac.currentTime+.05;bT=setInterval(bSched,25)}catch(_){}}
+function bossMusicOff(){if(!bT)return;clearInterval(bT);bT=null;try{bGain.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(_){}}
+function alarm(){if(!sound)return;for(let i=0;i<6;i++){beep(880,.16,'square',.07,i*.32);beep(660,.16,'square',.07,i*.32+.16)}}
+function boom(){if(!sound)return;try{const c=A(),t=c.currentTime,b=c.createBuffer(1,c.sampleRate*1.2,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=600;g.gain.value=.6;s.connect(f).connect(g).connect(c.destination);s.start(t);beep(110,.8,'sawtooth',.12);beep(55,1,'square',.12,.1)}catch(_){}}
+let bossShown=false,bossTimer=null,cdT=null,left=60;
+const ov=$('ov');
+function typeText(el,txt,done){el.textContent='';let i=0;const chars=[...txt];const t=setInterval(()=>{el.textContent+=chars[i++];if(i%2===0)beep(1200,.02,'square',.03);if(i>=chars.length){clearInterval(t);done&&done()}},55)}
+function bossIntro(){
+  if(bossShown)return;bossShown=true;clearTimeout(bossTimer);
+  ov.classList.add('on','flash');$('warn').style.display='';$('bossin').classList.remove('on');$('bossGo').style.visibility='hidden';
+  musicOff();alarm();
+  setTimeout(()=>{ov.classList.remove('flash');$('warn').style.display='none';$('bossPic').innerHTML='';$('bossPic').appendChild(face(me));
+    $('bossin').classList.add('on');boom();bossMusicOn();
+    setTimeout(()=>typeText($('bt'),'Willkommen, Boss. Emre hat schon auf dich gewartet 😈',()=>{$('bossGo').style.visibility='visible'}),700)},2100);
+}
+$('bossGo').onclick=()=>{sfx.ok();ov.classList.remove('on');startCountdown()};
+function startCountdown(){
+  show(4);clearInterval(cdT);left=60;$('cd').textContent=left;$('cd').classList.remove('hot');$('cdbar').style.transition='none';$('cdbar').style.width='100%';
+  void $('cdbar').offsetWidth;$('cdbar').style.transition='width 1s linear';
+  $('sent').style.display='';$('lose').classList.remove('on');$('win').classList.remove('on');
+  cdT=setInterval(()=>{left--;$('cd').textContent=left;$('cdbar').style.width=(left/60*100)+'%';
+    if(left<=10){$('cd').classList.add('hot');beep(left<=3?1320:990,.08,'square',.08)}
+    if(left<=0){clearInterval(cdT);doom()}},1000);
+}
+function doom(){bossMusicOff();boom();document.body.classList.remove('doom');void document.body.offsetWidth;document.body.classList.add('doom');
+  $('sent').style.display='none';$('lose').classList.add('on');
+  [523,466,415,349,311,262].forEach((f,i)=>beep(f,.25,'square',.08,.6+i*.22))}
+$('sent').onclick=()=>{clearInterval(cdT);bossMusicOff();sfx.win();$('sent').style.display='none';$('win').classList.add('on');$('cd').classList.remove('hot');
+  const cols=['#ffd93d','#ff4fa3','#4fe3ff','#5cff8a','#ff3b3b'];
+  for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
+$('retry').onclick=()=>{bossMusicOn();startCountdown()};
+
+// ===== BERAT: Anruf + Kadir & Emre holen ihn ab =====
+function drawFlag(cv,wave){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+  const cols=['#ed2024','#ffffff','#278e43'],strips=60,sw=W/strips;
+  for(let i=0;i<strips;i++){const off=wave?Math.sin(i/7+wave)*H*.04:0;
+    cols.forEach((col,k)=>{x.fillStyle=col;x.fillRect(i*sw,k*H/3+off,sw+1,H/3+1)});}
+  const cx=W/2,cy=H/2+(wave?Math.sin(strips/2/7+wave)*H*.04:0),r=H*.16;
+  x.fillStyle='#fcd116';x.beginPath();
+  for(let i=0;i<42;i++){const a=-Math.PI/2+i*Math.PI/21,rr=i%2?r*.62:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}
+  x.closePath();x.fill();x.beginPath();x.arc(cx,cy,r*.55,0,Math.PI*2);x.fill();
+}
+function head(x,F,ox,oy,wx,wy,ww,wh){x.save();x.beginPath();x.rect(wx,wy,ww,wh);x.clip();
+  F.map.forEach((r,y)=>[...r].forEach((ch,i)=>{const f=F.pal[ch];if(f){x.fillStyle=f;x.fillRect(ox+i,oy+y,1,1)}}));x.restore()}
+let berIn=false;
+function drawCar(){
+  const cv=$('carCv'),x=cv.getContext('2d');x.clearRect(0,0,84,36);
+  const R='#e5323b',Rd='#9e1a22',Rl='#ff7a7a',G='#9fe0ff';
+  // Fenster: hinten (Berat), Mitte (Emre), vorne (Kadir fährt)
+  [[8,20],[30,20],[52,18]].forEach(([wx,ww])=>{x.fillStyle=G;x.fillRect(wx,5,ww,13)});
+  if(berIn)head(x,me,10,4,8,5,20,13);
+  head(x,EMRE,32,4,30,5,20,13);
+  head(x,KADIR,53,4,52,5,18,13);
+  x.fillStyle=R;x.fillRect(6,3,66,2);x.fillRect(6,5,2,13);x.fillRect(28,5,2,13);x.fillRect(50,5,2,13);x.fillRect(70,5,2,13);
+  x.fillStyle=Rl;x.fillRect(7,3,64,1);
+  x.fillStyle=R;x.fillRect(2,18,80,9);x.fillRect(0,20,84,7);
+  x.fillStyle=Rl;x.fillRect(2,18,80,1);
+  x.fillStyle=Rd;x.fillRect(0,25,84,2);x.fillRect(29,19,1,6);x.fillRect(51,19,1,6);
+  x.fillStyle='#fff';x.fillRect(2,21,80,1);
+  x.fillStyle='#ffe066';x.fillRect(82,20,2,3);x.fillStyle='#ff2b2b';x.fillRect(0,20,2,3);
+  x.fillStyle='#cfd3da';x.fillRect(0,26,6,2);x.fillRect(78,26,6,2);
+  x.fillStyle=Rd;x.fillRect(22,20,3,1);x.fillRect(44,20,3,1);
+  [[16,28],[68,28]].forEach(([cx,cy])=>{x.fillStyle='#111';x.fillRect(cx-4,cy-2,8,8);x.fillRect(cx-5,cy,10,4);x.fillStyle='#9aa0a8';x.fillRect(cx-2,cy,4,4);x.fillStyle='#e6e9ee';x.fillRect(cx-1,cy+1,2,2)});
+}
+function honk(){if(!sound)return;beep(392,.18,'square',.09);beep(330,.18,'square',.09,.02);beep(392,.22,'square',.09,.28);beep(330,.22,'square',.09,.3)}
+function engine(dur,up){if(!sound)return;try{const c=A(),t=c.currentTime,o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(up?60:90,t);o.frequency.linearRampToValueAtTime(up?160:110,t+dur*.7);o.frequency.linearRampToValueAtTime(up?180:55,t+dur);l.frequency.value=22;lg.gain.value=12;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(.05,t+dur*.8);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);l.start(t);o.stop(t+dur+.05);l.stop(t+dur+.05)}catch(_){}}
+function noiseFx(d,v,hp,lp){if(!sound)return;try{const c=A(),t=c.currentTime,b=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=c.createBufferSource(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f1.type='highpass';f1.frequency.value=hp;f2.type='lowpass';f2.frequency.value=lp;g.gain.value=v;s.connect(f1).connect(f2).connect(g).connect(c.destination);s.start(t)}catch(_){}}
+const screech=()=>noiseFx(.7,.25,2500,9000),slam=()=>{noiseFx(.18,.6,40,500);beep(70,.2,'square',.12)};
+// Ringtone
+let ringT=null;function ringOn(){ringOff();const r=()=>{[1319,1568,1319,1568,1319,1568].forEach((f,i)=>beep(f,.07,'square',.06,i*.08))};r();ringT=setInterval(r,1500)}
+function ringOff(){clearInterval(ringT);ringT=null}
+// Epische Musik
+const EB=124,ES=60/EB/4;let eT=null,eStep=0,eNext=0,eGain=null;
+const ECH=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]];
+const EMEL=[74,0,73,74,76,0,74,0, 71,0,0,69,71,0,74,0, 67,0,69,71,74,0,71,0, 73,0,0,0,76,0,78,0];
+function eTone(type,f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(eGain);o.start(t);o.stop(t+d+.02)}
+function eNoise(t,d,v,hp){const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(eGain);s.start(t)}
+function eSched(){while(eNext<ac.currentTime+.12){const beat=eStep%16,bar=Math.floor(eStep/16),ch=ECH[bar%4];
+  eTone('square',N(ch[eStep%4]+12),eNext,ES*.9,.028);
+  if(beat%4===0)eTone('triangle',N(ch[0]-12),eNext,ES*3.8,.2);
+  if(beat===0)ch.slice(1).forEach(n=>eTone('sawtooth',N(n),eNext,ES*15,.012));
+  if(bar>=2){const m=EMEL[(eStep)%32];if(m)eTone('square',N(m),eNext,ES*1.8,.05)}
+  if(beat%4===0)eTone('square',N(31),eNext,.07,.14);
+  if(beat===4||beat===12)eNoise(eNext,.14,.13,1000);
+  if(beat%2===1)eNoise(eNext,.02,.035,8000);
+  eStep++;eNext+=ES}}
+function epicOn(){musicOff();bossMusicOff();if(eT||!sound)return;try{A();eGain=ac.createGain();eGain.gain.value=.9;eGain.connect(ac.destination);eStep=0;eNext=ac.currentTime+.05;eT=setInterval(eSched,25)}catch(_){}}
+function epicOff(){if(!eT)return;clearInterval(eT);eT=null;try{eGain.gain.setTargetAtTime(0,ac.currentTime,.08)}catch(_){}}
+
+let cousinShown=false,cousinTimer=null,flagRaf=0;
+function hearts(){const ru=$('ru');for(let i=0;i<10;i++)setTimeout(()=>{const hEl=document.createElement('div');hEl.className='heart';hEl.textContent='♥';hEl.style.left=(25+Math.random()*40)+'%';hEl.style.bottom=(30+Math.random()*12)+'%';ru.appendChild(hEl);setTimeout(()=>hEl.remove(),1700)},i*150)}
+function cousinScene(){
+  if(cousinShown)return;cousinShown=true;clearTimeout(cousinTimer);
+  musicOff();drawFlag($('callFlag'));
+  $('callInc').textContent='EINGEHENDER ANRUF …';$('call').classList.add('on');$('phone').classList.add('ring');$('callMsg').style.display='none';$('callBtns').style.display='';$('callToast').textContent='';$('callSt').textContent='Gruppenanruf';
+  ringOn();
+}
+$('decline').onclick=()=>{beep(150,.25,'sawtooth',.1);$('callToast').textContent='KEINE OPTION.';$('phone').classList.remove('ring');void $('phone').offsetWidth;$('phone').classList.add('ring')};
+$('accept2').onclick=()=>{
+  ringOff();sfx.ok();$('callInc').textContent='ANRUF AKTIV';$('phone').classList.remove('ring');$('callBtns').style.display='none';$('callToast').textContent='';
+  let s=0;$('callSt').textContent='Verbunden 00:00';const ct=setInterval(()=>{s++;$('callSt').textContent='Verbunden 00:0'+s},1000);
+  setTimeout(()=>{$('callMsg').style.display='block';beep(880,.06,'square',.06);beep(1175,.08,'square',.06,.08)},700);
+  epicOn();
+  setTimeout(()=>{clearInterval(ct);$('call').classList.remove('on');road()},3600);
+};
+function road(){
+  const ru=$('ru');berIn=false;ru.className='ru on';$('ruT').textContent='';$('car').classList.add('bump');
+  drawCar();$('ber').innerHTML='';$('ber').appendChild(face(me));$('ber').style.opacity=0;$('ber').style.right='2%';
+  engine(2.7,false);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ru.classList.add('go')));
+  setTimeout(()=>{screech();$('car').classList.remove('bump');ru.classList.add('stop')},2300);
+  setTimeout(()=>{honk();typeText($('ruT'),'Kadir und Emre sind da. Steig ein, Berat!')},2900);
+  setTimeout(()=>{const b=$('ber');b.style.opacity=1;b.classList.add('walk');requestAnimationFrame(()=>{b.style.right='58%'})},4600);
+  setTimeout(()=>{const b=$('ber');b.classList.remove('walk');b.style.opacity=0;slam();berIn=true;drawCar();hearts();$('flashw').classList.remove('on');void $('flashw').offsetWidth;$('flashw').classList.add('on')},6000);
+  setTimeout(()=>{typeText($('ruT'),'LET’S GO! 🔥')},6600);
+  setTimeout(()=>{$('car').classList.add('bump');ru.classList.remove('stop');ru.classList.add('fast','away');engine(2.2,true)},7900);
+  setTimeout(()=>{ru.className='ru';endCard()},10200);
+}
+function endCard(){
+  const e=$('endc');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+  const cr=$('crew');cr.innerHTML='';[[KADIR,'KADIR'],[EMRE,'EMRE'],[me,'BERAT']].forEach(([F,n])=>{const d=document.createElement('div');const f=face({bg:F===KADIR?'#2e3f5c':F===EMRE?'#6b1f2a':me.bg,map:F.map,pal:F.pal});d.appendChild(f);d.insertAdjacentHTML('beforeend',`<span>${n}</span>`);cr.appendChild(d)});
+  const cv=$('endFlag');let t=0;cancelAnimationFrame(flagRaf);const loop=()=>{t+=.06;drawFlag(cv,t);flagRaf=requestAnimationFrame(loop)};loop();
+  sfx.win();
+}
+$('ruBack').onclick=()=>{sfx.move();epicOff();cancelAnimationFrame(flagRaf);$('endc').classList.remove('on');$('ru').className='ru';show(0)};
+// ===== KEXIN: Liebes-Szene =====
+const LB=76,LS=60/LB/4;let lT=null,lStep=0,lNext=0,lGain=null;
+const LMEL=[76,0,0,74,76,0,79,0, 77,0,0,0,76,74,72,0, 74,0,0,72,74,0,77,0, 76,0,0,0,0,0,0,0];
+const LBAS=[48,48,53,53,50,50,55,55];
+function lTone(type,f,t,d,v,vib){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.value=f*.012;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.05)}g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.04);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(lGain);o.start(t);o.stop(t+d+.05)}
+function lSched(){while(lNext<ac.currentTime+.15){const beat=lStep%16,bar=Math.floor(lStep/16);
+  const m=LMEL[lStep%32];if(m){let L=1;while(LMEL[(lStep+L)%32]===0&&L<4)L++;lTone('triangle',N(m),lNext,LS*L*1.05,.09,true);lTone('sine',N(m+12),lNext,LS*L,.025,true)}
+  if(beat%4===0)lTone('sine',N(LBAS[Math.floor(lStep/8)%8]-12),lNext,LS*3.5,.22);
+  if(beat===0)[0,4,7,11].forEach(iv=>lTone('sine',N(LBAS[Math.floor(lStep/8)%8]+12+iv),lNext,LS*15,.018));
+  if(beat===4||beat===12){const b=ac.createBuffer(1,ac.sampleRate*.05|0,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2500;g.gain.value=.12;s.connect(f).connect(g).connect(lGain);s.start(lNext)}
+  lStep++;lNext+=LS}}
+function loveOn(){musicOff();bossMusicOff();if(lT||!sound)return;try{A();lGain=ac.createGain();lGain.gain.value=.9;lGain.connect(ac.destination);lStep=0;lNext=ac.currentTime+.05;lT=setInterval(lSched,25)}catch(_){}}
+function loveOff(){if(!lT)return;clearInterval(lT);lT=null;try{lGain.gain.setTargetAtTime(0,ac.currentTime,.1)}catch(_){}}
+function scratchFx(){if(!sound)return;try{const c=A(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(80,t+.35);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.42)}catch(_){}}
+let loveShown=false,loveTimer=null,petT=null,kl=0;
+function petals(n){for(let i=0;i<n;i++){const p=document.createElement('div');p.className='petal';p.textContent=['🌹','💕','♥','🌸'][i%4];p.style.left=Math.random()*100+'vw';p.style.animationDuration=(3+Math.random()*3)+'s';p.style.animationDelay=(Math.random()*1.5)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),7000)}}
+function loveScene(){
+  if(loveShown)return;loveShown=true;clearTimeout(loveTimer);musicOff();scratchFx();
+  const L=$('love');L.className='love on';$('scratch').classList.remove('hide');$('loveMain').classList.remove('on');
+  kl=0;$('kmBar').style.width='0%';$('maxt').textContent='';$('cuddle').style.display='';
+  $('la').innerHTML='';$('lb').innerHTML='';
+  const a=face({bg:'#6b1f2a',map:EMRE.map,pal:EMRE.pal}),b=face(me);$('la').appendChild(a);$('la').insertAdjacentHTML('beforeend','<span>EMRE</span>');$('lb').appendChild(b);$('lb').insertAdjacentHTML('beforeend','<span>KEXIN</span>');
+  setTimeout(()=>{$('scratch').classList.add('hide');$('loveMain').classList.add('on');loveOn();petals(24);clearInterval(petT);petT=setInterval(()=>petals(6),2500);
+    setTimeout(()=>L.classList.add('close'),600)},1500);
+}
+$('cuddle').onclick=()=>{kl=Math.min(5,kl+1);$('kmBar').style.width=(kl*20)+'%';petals(8);beep(660+kl*110,.12,'sine',.08);beep(990+kl*110,.16,'sine',.06,.1);
+  if(kl>=5){$('love').classList.add('max');$('maxt').textContent='MAXIMALES KUSCHEL-LEVEL ERREICHT 🔥';$('cuddle').style.display='none';petals(30)}};
+$('loveBack').onclick=()=>{sfx.move();loveOff();clearInterval(petT);$('love').className='love';show(0)};
+$('accept').onclick=()=>{sfx.win();$('mood').style.width='100%';$('accept').style.display='none';$('done').style.display='block';
+  const cols=['#ffd93d','#ff4fa3','#4fe3ff','#5cff8a','#ff3b3b'];
+  for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
+}
+</script>
+</body>
+</html>
