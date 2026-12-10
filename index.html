@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emre ist genervt</title>
+<meta name="description" content="Du hast Emre abgefuckt. Wähle deinen Charakter und finde heraus, wie du es wieder gutmachen kannst.">
+<meta name="theme-color" content="#120b26">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120b26;--bg2:#1c1240;--ink:#f1ecff;--mute:#a79bd6;--yel:#ffd93d;--pink:#ff4fa3;--cyan:#4fe3ff;--red:#ff3b3b;--grn:#5cff8a;--line:#3b2c7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:24px/1.25 VT323,monospace;overflow-x:clip;
+ background-image:linear-gradient(rgba(79,227,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(79,227,255,.05) 1px,transparent 1px);background-size:28px 28px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px)}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.02em}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:560px;margin:0 auto;padding:22px 16px 40px;min-height:100vh}
+.scr{display:none}.scr.on{display:block;animation:in .35s steps(4)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.snd{position:fixed;top:14px;right:14px;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:3px 3px 0 #000;font:10px "Press Start 2P",monospace;color:var(--cyan);cursor:pointer}
+.snd.off{color:var(--mute)}
+.big{display:block;width:100%;min-height:58px;margin-top:14px;padding:14px;border:0;background:var(--yel);color:#1a1030;font:14px "Press Start 2P",monospace;cursor:pointer;box-shadow:inset 0 -6px 0 #d9a800,4px 4px 0 #000;position:relative}
+.big:active{transform:translate(3px,3px);box-shadow:inset 0 -6px 0 #d9a800,1px 1px 0 #000}
+.big:focus-visible,.opt:focus-visible,.card:focus-visible,.snd:focus-visible,.link:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.big.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#ffe98a}}
+.link{display:block;margin:16px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:22px;min-height:44px}
+.box{background:var(--bg2);border:3px solid var(--line);box-shadow:inset 0 0 0 3px #000,4px 4px 0 #000;padding:16px}
+.lbl{font:10px "Press Start 2P",monospace;color:var(--cyan);margin-bottom:10px;line-height:1.6}
+canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<button class="snd" id="snd" aria-pressed="true">♪ TON</button>
+<div class="app">
+
+<style>
+.ttl{text-align:center;padding-top:34px}
+.pres{font:11px "Press Start 2P",monospace;color:var(--cyan);margin-bottom:18px}
+.logo{font:clamp(30px,10vw,52px)/1.15 "Press Start 2P",monospace;color:var(--yel);text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000;margin:0}
+.logo span{display:block}
+.logo .r{color:var(--red);text-shadow:4px 4px 0 #7a0a0a,8px 8px 0 #000;animation:shake 2.4s infinite}
+@keyframes shake{0%,86%,100%{transform:none}88%{transform:translate(-3px,1px)}90%{transform:translate(3px,-1px)}92%{transform:translate(-2px,0)}}
+.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 20px}
+.roster div{border:3px solid #000;box-shadow:0 0 0 2px var(--line)}
+.ttl .box{text-align:center}
+.ttl .box p{margin:0}
+.warn{color:var(--red);font:11px/1.7 "Press Start 2P",monospace;margin-top:12px!important}
+</style>
+<section class="scr on ttl" id="s0">
+  <div class="pres">EMRE PRÄSENTIERT</div>
+  <h1 class="logo"><span>EMRE IST</span><span class="r">GENERVT</span></h1>
+  <div class="roster" id="roster"></div>
+  <div class="box">
+    <div class="lbl">DEINE MISSION</div>
+    <p>Du hast Emre abgefuckt. Jetzt stehst du auf der Liste.</p>
+    <p class="warn">GUTMACHEN ODER GAME OVER</p>
+  </div>
+  <button class="big blink" id="start">PRESS START</button>
+</section>
+
+<style>
+.h2{font:15px/1.5 "Press Start 2P",monospace;color:var(--yel);text-align:center;margin:48px 0 18px;text-shadow:3px 3px 0 #000}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{position:relative;padding:8px 8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
+.card .nm{font:11px "Press Start 2P",monospace;color:var(--ink);margin-top:10px;overflow-wrap:anywhere}
+.card .cl{font-size:19px;color:var(--mute)}
+.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
+.card.sel::after{content:"P1";position:absolute;top:-12px;left:-10px;font:10px "Press Start 2P",monospace;background:var(--yel);color:#1a1030;padding:5px 6px;box-shadow:2px 2px 0 #000}
+.info{margin-top:16px;min-height:150px}
+.info .nm{font:13px "Press Start 2P",monospace;color:var(--yel)}
+.info p{margin:6px 0 12px}
+.stat{display:grid;grid-template-columns:88px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:21px;margin-top:6px}
+.bar{height:12px;background:#000;border:2px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--grn);transition:width .4s steps(10)}
+
+.stat b{font-weight:400;text-align:right}
+.big:disabled{background:#3a3160;color:#6d6399;box-shadow:inset 0 -6px 0 #2a2350,4px 4px 0 #000;cursor:not-allowed}
+</style>
+<section class="scr" id="s1">
+  <h2 class="h2">WÄHLE DEINEN<br>CHARAKTER</h2>
+  <div class="grid" id="grid"></div>
+  <div class="box info" id="info"><div class="lbl">SPIELER 1</div><p>Tippe auf einen Charakter.</p></div>
+  <button class="big" id="pick" disabled>AUSWÄHLEN</button>
+</section>
+
+<style>
+.me{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;margin:52px 0 16px}
+.me .av{border:3px solid #000;box-shadow:0 0 0 2px var(--yel)}
+.bubble{position:relative;padding:14px 16px;background:#fff;color:#1a1030;font-size:23px;box-shadow:4px 4px 0 #000}
+.bubble::before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right:10px solid #fff;border-left:0}
+.bubble b{color:#c4122a;font-weight:400}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;width:100%;padding:14px 14px 14px 12px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;text-align:left;cursor:pointer;font-size:23px;line-height:1.2}
+.opt:hover,.opt.hl{border-color:var(--pink)}
+.opt .ar{font:12px "Press Start 2P",monospace;color:var(--pink);padding-top:4px;visibility:hidden}
+.opt:hover .ar,.opt.hl .ar{visibility:visible}
+</style>
+<section class="scr" id="s2">
+  <div class="me"><div class="av" id="meAv"></div>
+    <div class="bubble"><b>Du hast Emre abgefuckt</b>, also stehst du jetzt auf der Liste. Hier ist deine Chance, es wieder gutzumachen!</div></div>
+  <div class="lbl" style="text-align:center;margin-top:22px">WÄHLE AUS, WAS DU GETAN HAST:</div>
+  <div class="opts" id="opts"></div>
+  <button class="link" data-go="1">Charakter wechseln</button>
+</section>
+
+<style>
+.verdict{text-align:center;margin-top:52px}
+.verdict .lbl{color:var(--red)}
+.crime{font-size:25px;margin:6px 0 0}
+.oh{font:clamp(20px,6vw,28px) "Press Start 2P",monospace;color:var(--red);text-shadow:3px 3px 0 #000;margin:22px 0 8px;animation:shake 1.6s infinite}
+.quest{margin-top:16px;border-color:var(--yel);text-align:left}
+.quest .lbl{color:var(--yel)}
+.quest p{margin:0;font-size:27px;line-height:1.2}
+.hp{display:flex;align-items:center;gap:10px;margin-top:18px;font:10px "Press Start 2P",monospace;color:var(--mute)}
+.hp .bar{flex:1;height:16px}
+.hp .bar i{background:var(--red);width:12%}
+.done{display:none;text-align:center;margin-top:16px;font:12px/1.7 "Press Start 2P",monospace;color:var(--grn)}
+.conf{position:fixed;top:-10px;width:8px;height:8px;z-index:40;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section class="scr" id="s3">
+  <div class="verdict">
+    <div class="lbl">DEIN VERGEHEN</div>
+    <div class="box"><p class="crime" id="crime"></p></div>
+    <div class="oh" id="oh">OH OH…</div>
+  </div>
+  <div class="box quest">
+    <div class="lbl" id="qLbl">DEINE QUEST</div>
+    <p id="quest"></p>
+    <div class="hp">EMRES LAUNE <div class="bar"><i id="mood"></i></div></div>
+  </div>
+  <button class="big" id="accept">QUEST ANNEHMEN</button>
+  <div class="done" id="done">QUEST ANGENOMMEN!<br>EMRE WIRD INFORMIERT …</div>
+  <button class="link" data-go="2">Andere Sünde wählen</button>
+</section>
+
+</div>
+<script>
+{
+const CHARS=[
+{id:'veysel',name:'VEYSEL',cls:'GYM BOY',stats:{STR:10,STYLE:8,PÜNKTL:4},desc:'Jawline aus Stahl, Mittelscheitel sitzt.',bg:'#1f4f5c',
+ pal:{h:'#241612',s:'#c68a5c',S:'#a06640',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#151515',b:'#241612'},
+ map:["................",".....hhhhhh.....","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhsshhhh...","...hhsssssshh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....ssssssss....","....SsmmmmsS....",".....SSSSSS.....","......SSSS......","..ssccSSSSccss..",".sssccSSSSccsss.",".sssccccccccsss."]},
+{id:'murat',name:'MURAT',cls:'DER GROSSE',stats:{STR:7,STYLE:9,PÜNKTL:5},desc:'Groß, sieht gut aus, Bart on point.',bg:'#3b2a66',
+ pal:{h:'#1c1412',s:'#e0a87e',S:'#c08860',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#8a1b24',b:'#2a1c16'},
+ map:["................","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhsssssshh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....bssssssb....","....bmwwwwmb....","....bbbbbbbb....",".....bbbbbb.....","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'pisx',name:'PISXALTEY',cls:'DER SCHARFE',stats:{STR:7,STYLE:9,PÜNKTL:6},desc:'Wie Murat, nur das Gesicht wie gemeißelt.',bg:'#5a2440',
+ pal:{h:'#2a1d18',H:'#4a352b',s:'#d9a07a',S:'#b07a56',k:'#1b1016',m:'#6e2a2a',w:'#f4efe6',c:'#2d3e5e',b:'#3a2a22',B:'#4b372c'},
+ map:["......hhhh......","....hhHhhhhh....","...hhhhhhhhhh...","...hHhhhhhhhh...","...hssssssssh...","...ssssssssss...","...sbbssssbbs...","...swkssswkss...","...SssssssssS...","....SssSSssS....","....BssssssB....","....BmwwwwmB....",".....BBBBBB.....","......BBBB......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
+{id:'isabel',name:'ISABEL',cls:'DIE BLONDE',stats:{STR:5,STYLE:10,PÜNKTL:8},desc:'Blond, eiskalter Blick, wenn man sie nervt.',bg:'#23506a',
+ pal:{h:'#f2d27a',H:'#fff0b8',s:'#f3c9a8',S:'#dcae8c',k:'#1b2840',m:'#c95a6a',w:'#f4efe6',p:'#f19aa0',c:'#b04a72'},
+ map:["................",".....hhhhhh.....","....hHhhhhhh....","...hHhhhhhhhh...","...hhhhhhhssh...","...hhsssssshh...","...hssssssssh...","...hswksswksh...","...hssssssssh...","...hspssssps h...".replace(' ',''),"..hhssmmmmsshh..","..hhhsssssshhh..","..hhhhSSSShhhh..","..hhhhhSShhhhh..","..hhhcccccchhh..",".hhhcccccccchhh.",".hhcccccccccchh.","..cccccccccccc.."]}
+];
+
+const SINS=[
+ {t:'Du bist zweimal hintereinander nicht an Emres Anruf rangegangen … oh oh.',oh:'OH OH…',q:'Ruf Emre an und frag ihn, wie es ihm geht. Vielleicht drückt er dann mal ein Auge zu 😉'},
+ {t:'Du hast Emre zum Overthinken gebracht …',oh:'UFF…',q:'Schreib ihm ein paar liebe Nachrichten oder schenk ihm einen LoL-Skin, am besten einen Aatrox-Skin.'},
+ {t:'Du bist rausgegangen und hast alle gerufen außer Emre 😠',oh:'GAR NICHT GUT…',q:'Lad ihn zum Essen ein. Am besten zum 7-Gänge-Menü im Schloss Lieser!'},
+ {t:'Du hast Emre seine Kills in LoL geklaut …',oh:'KILL STEAL!',q:'Gib Emre am besten die nächsten 20 Games alle Kills 😅'}
+];
+const $=id=>document.getElementById(id);
+function face(c,size){const cv=document.createElement('canvas');cv.width=16;cv.height=18;cv.className='face';const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect(0,0,16,18);
+  c.map.forEach((r,y)=>[...r].forEach((ch,i)=>{const f=c.pal[ch];if(f){x.fillStyle=f;x.fillRect(i,y,1,1)}}));return cv}
+
+// Sound (8-Bit)
+let ac=null,sound=true;
+const A=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
+function beep(f,d=.08,type='square',v=.08,at=0){if(!sound)return;try{const c=A(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(_){}}
+const sfx={
+ move:()=>beep(660,.05),
+ ok:()=>{beep(523,.08,'square',.08,0);beep(784,.12,'square',.08,.08)},
+ start:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.12,'square',.08,i*.09)),
+ bad:()=>{beep(220,.18,'sawtooth',.08,0);beep(165,.3,'sawtooth',.08,.18)},
+ win:()=>[523,659,784,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.08,i*.11))
+};
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound)sfx.move()};
+
+function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.move();show(+b.dataset.go)});
+
+// Titel
+CHARS.forEach(c=>{const d=document.createElement('div');d.appendChild(face(c));$('roster').appendChild(d)});
+$('start').onclick=()=>{sfx.start();show(1)};
+
+// Charakterwahl
+let me=null;
+CHARS.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='card';b.setAttribute('aria-label',c.name);
+  b.appendChild(face(c));b.insertAdjacentHTML('beforeend',`<div class="nm">${c.name}</div><div class="cl">${c.cls}</div>`);
+  b.onclick=()=>{me=c;sfx.move();document.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===b));
+    $('info').innerHTML=`<div class="lbl">SPIELER 1</div><div class="nm">${c.name}</div><p>${c.desc}</p>`+Object.entries(c.stats).map(([k,v],j)=>`<div class="stat"><span>${k}</span><div class="bar"><i style="width:${v*10}%;background:${['var(--grn)','var(--pink)','var(--cyan)'][j]}"></i></div><b>${v}</b></div>`).join('');
+    $('pick').disabled=false;$('pick').textContent=c.name+' WÄHLEN'};
+  $('grid').appendChild(b)});
+$('pick').onclick=()=>{if(!me)return;sfx.ok();$('meAv').innerHTML='';$('meAv').appendChild(face(me));show(2)};
+
+// Sünden
+SINS.forEach((s,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<span class="ar">▶</span><span>${s.t}</span>`;
+  b.onmouseenter=()=>sfx.move();
+  b.onclick=()=>{sfx.bad();$('crime').textContent=s.t;$('oh').textContent=s.oh;$('quest').textContent=s.q;$('qLbl').textContent=me.name+', DEINE QUEST:';
+    $('mood').style.width='12%';$('accept').style.display='';$('done').style.display='none';show(3)};
+  $('opts').appendChild(b)});
+
+$('accept').onclick=()=>{sfx.win();$('mood').style.width='100%';$('accept').style.display='none';$('done').style.display='block';
+  const cols=['#ffd93d','#ff4fa3','#4fe3ff','#5cff8a','#ff3b3b'];
+  for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%5];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}};
+}
+</script>
+</body>
+</html>
