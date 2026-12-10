@@ -45,7 +45,7 @@ canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
 .logo span{display:block}
 .logo .r{color:var(--red);text-shadow:4px 4px 0 #7a0a0a,8px 8px 0 #000;animation:shake 2.4s infinite}
 @keyframes shake{0%,86%,100%{transform:none}88%{transform:translate(-3px,1px)}90%{transform:translate(3px,-1px)}92%{transform:translate(-2px,0)}}
-.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 20px}
+.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:28px 0 20px}
 .roster div{border:3px solid #000;box-shadow:0 0 0 2px var(--line)}
 .ttl .box{text-align:center}
 .ttl .box p{margin:0}
@@ -69,7 +69,7 @@ canvas.face{image-rendering:pixelated;display:block;width:100%;height:auto}
 .card{position:relative;padding:8px 8px 10px;background:var(--bg2);border:3px solid var(--line);box-shadow:4px 4px 0 #000;cursor:pointer;text-align:left}
 .card .nm{font:11px "Press Start 2P",monospace;color:var(--ink);margin-top:10px;overflow-wrap:anywhere}
 .card .cl{font-size:19px;color:var(--mute)}
-.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
+.card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto;gap:0 12px}.card:last-child:nth-child(odd) canvas{grid-row:1/4}.card:last-child:nth-child(odd) .nm{grid-column:2;grid-row:2;margin:0}.card:last-child:nth-child(odd) .cl{grid-column:2;grid-row:3}.card.sel{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel),4px 4px 0 #000}
 .card.sel::after{content:"P1";position:absolute;top:-12px;left:-10px;font:10px "Press Start 2P",monospace;background:var(--yel);color:#1a1030;padding:5px 6px;box-shadow:2px 2px 0 #000}
 .info{margin-top:16px;min-height:150px}
 .info .nm{font:13px "Press Start 2P",monospace;color:var(--yel)}
@@ -154,14 +154,18 @@ const CHARS=[
  map:["......hhhh......","....hhHhhhhh....","...hhhhhhhhhh...","...hHhhhhhhhh...","...hssssssssh...","...ssssssssss...","...sbbssssbbs...","...swkssswkss...","...SssssssssS...","....SssSSssS....","....BssssssB....","....BmwwwwmB....",".....BBBBBB.....","......BBBB......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]},
 {id:'isabel',name:'ISABEL',cls:'DIE BLONDE',stats:{STR:5,STYLE:10,PÜNKTL:8},desc:'Blond, eiskalter Blick, wenn man sie nervt.',bg:'#23506a',
  pal:{h:'#f2d27a',H:'#fff0b8',s:'#f3c9a8',S:'#dcae8c',k:'#1b2840',m:'#c95a6a',w:'#f4efe6',p:'#f19aa0',c:'#b04a72'},
- map:["................",".....hhhhhh.....","....hHhhhhhh....","...hHhhhhhhhh...","...hhhhhhhssh...","...hhsssssshh...","...hssssssssh...","...hswksswksh...","...hssssssssh...","...hspssssps h...".replace(' ',''),"..hhssmmmmsshh..","..hhhsssssshhh..","..hhhhSSSShhhh..","..hhhhhSShhhhh..","..hhhcccccchhh..",".hhhcccccccchhh.",".hhcccccccccchh.","..cccccccccccc.."]}
+ map:["................",".....hhhhhh.....","....hHhhhhhh....","...hHhhhhhhhh...","...hhhhhhhssh...","...hhsssssshh...","...hssssssssh...","...hswksswksh...","...hssssssssh...","...hspssssps h...".replace(' ',''),"..hhssmmmmsshh..","..hhhsssssshhh..","..hhhhSSSShhhh..","..hhhhhSShhhhh..","..hhhcccccchhh..",".hhhcccccccchhh.",".hhcccccccccchh.","..cccccccccccc.."]},
+{id:'erik',name:'ERIK',cls:'ARES, HADES’ RECHTE HAND',stats:{STR:6,STYLE:8,PÜNKTL:7},desc:'Orange Locken, orangener Kinnbart. Unverwechselbar.',bg:'#2e5a3a',
+ pal:{h:'#d9692a',H:'#f39a4a',b:'#c85a22',s:'#f1c7a8',S:'#d6a383',k:'#1b1016',w:'#f4efe6',m:'#9a4a40',c:'#8d8d8d'},
+ map:["................","....hHhhHhhH....","...hhhHhhhHhh...","..hHhhhhhHhhhh..","...hhHhhhhhHh...","...hssssssssh...","...sbbssssbbs...","...swkssswkss...","...ssssssssss...","....sssSSsss....","....sbbbbbbs....","....ssmmmmss....",".....sbbbbs.....","......bbbb......","......SSSS......","..cccccSSccccc..",".cccccccccccccc.",".cccccccccccccc."]}
 ];
 
 const SINS=[
  {t:'Du bist zweimal hintereinander nicht an Emres Anruf rangegangen … oh oh.',oh:'OH OH…',q:'Ruf Emre an und frag ihn, wie es ihm geht. Vielleicht drückt er dann mal ein Auge zu 😉'},
  {t:'Du hast Emre zum Overthinken gebracht …',oh:'UFF…',q:'Schreib ihm ein paar liebe Nachrichten oder schenk ihm einen LoL-Skin, am besten einen Aatrox-Skin.'},
  {t:'Du bist rausgegangen und hast alle gerufen außer Emre 😠',oh:'GAR NICHT GUT…',q:'Lad ihn zum Essen ein. Am besten zum 7-Gänge-Menü im Schloss Lieser!'},
- {t:'Du hast Emre seine Kills in LoL geklaut …',oh:'KILL STEAL!',q:'Gib Emre am besten die nächsten 20 Games alle Kills 😅'}
+ {t:'Du hast Emre seine Kills in LoL geklaut …',oh:'KILL STEAL!',q:'Gib Emre am besten die nächsten 20 Games alle Kills 😅'},
+ {t:'Du machst Emre Druck, dass er schnell on kommen soll, obwohl er beschäftigt ist. Das reizt ihn.',oh:'NICHT HETZEN!',q:'Campe in Ghost Janitors an den Generatoren und revive Emre, falls er stirbt, auch wenn es das Letzte ist, was du tust. Oder gib zu, dass Emre der bessere ADC ist als du 😉'}
 ];
 const $=id=>document.getElementById(id);
 function face(c,size){const cv=document.createElement('canvas');cv.width=16;cv.height=18;cv.className='face';const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect(0,0,16,18);
