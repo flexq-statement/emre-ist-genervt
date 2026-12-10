@@ -178,14 +178,33 @@ const sfx={
  bad:()=>{beep(220,.18,'sawtooth',.08,0);beep(165,.3,'sawtooth',.08,.18)},
  win:()=>[523,659,784,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.08,i*.11))
 };
-$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound)sfx.move()};
+
+// Hintergrundmusik: eigener 8-Bit-Loop
+const BPM=138,ST=60/BPM/4;let mT=null,mStep=0,mNext=0,mGain=null;
+const N=n=>n?440*Math.pow(2,(n-69)/12):0;
+// Melodie (A-Moll, 4 Takte x 2), 0 = Pause
+const MEL=[69,0,72,0,76,0,74,72, 71,0,72,74,76,0,0,0, 69,0,72,0,76,0,79,77, 76,0,74,0,72,0,0,0,
+           77,0,76,74,72,0,74,76, 74,0,72,71,69,0,0,0, 72,0,74,76,77,0,79,81, 80,0,0,0,76,0,0,0];
+const BAS=[45,45,41,41,43,43,40,40];
+function tone(type,f,t,d,v){const c=ac,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.75);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(mGain);o.start(t);o.stop(t+d+.02)}
+function nz(t,d,v,hp){const c=ac,b=c.createBuffer(1,Math.max(1,c.sampleRate*d|0),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(mGain);s.start(t)}
+function mSched(){while(mNext<ac.currentTime+.12){const s=mStep%64,beat=mStep%16;
+  const m=MEL[s];if(m)tone('square',N(m),mNext,ST*1.6,.045);
+  if(beat%2===0)tone('triangle',N(BAS[Math.floor(mStep/8)%8]),mNext,ST*1.8,.16);
+  if(beat%4===0)tone('square',N(33),mNext,.07,.12);
+  if(beat===4||beat===12)nz(mNext,.09,.09,1500);
+  if(beat%2===1)nz(mNext,.025,.03,7000);
+  mStep++;mNext+=ST}}
+function musicOn(){if(mT||!sound)return;try{A();mGain=ac.createGain();mGain.gain.value=.8;mGain.connect(ac.destination);mStep=0;mNext=ac.currentTime+.05;mT=setInterval(mSched,25)}catch(_){}}
+function musicOff(){if(!mT)return;clearInterval(mT);mT=null;try{mGain.gain.setTargetAtTime(0,ac.currentTime,.05)}catch(_){}}
+$('snd').onclick=()=>{sound=!sound;$('snd').classList.toggle('off',!sound);$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'♪ TON':'✕ TON';if(sound){sfx.move();musicOn()}else musicOff()};
 
 function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.classList.toggle('on',i===n));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sfx.move();show(+b.dataset.go)});
 
 // Titel
 CHARS.forEach(c=>{const d=document.createElement('div');d.appendChild(face(c));$('roster').appendChild(d)});
-$('start').onclick=()=>{sfx.start();show(1)};
+$('start').onclick=()=>{sfx.start();setTimeout(musicOn,450);show(1)};
 
 // Charakterwahl
 let me=null;
